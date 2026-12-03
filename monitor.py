@@ -165,6 +165,9 @@ def save_state(state: dict) -> None:
 
 def main() -> int:
     dry = "--dry-run" in sys.argv
+    if not dry and not os.environ.get("GOOGLE_REFRESH_TOKEN"):
+        print("Google secret'ları henüz eklenmemiş: deneme modunda çalışılıyor (takvime yazılmaz).")
+        dry = True
     state = load_state()
     first_run = "seen" not in state
     seen: dict = state.setdefault("seen", {})
