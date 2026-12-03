@@ -1,0 +1,42 @@
+name: Kar tatili taraması
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # 5 dakikada bir (GitHub bazen birkaç dakika geciktirir)
+  workflow_dispatch: {}       # Actions sekmesinden elle çalıştırma
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kar-tatili
+  cancel-in-progress: false
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Kaynakları tara
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}
+          EXTRA_FEEDS: ${{ secrets.EXTRA_FEEDS }}
+        run: python monitor.py
+      - name: Görülen duyuruları kaydet
+        run: |
+          if [[ -n "$(git status --porcelain state.json)" ]]; then
+            git config user.name "kar-tatili-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state.json
+            git commit -m "state: görülen duyurular güncellendi"
+            git pull --rebase -q && git push
+          fi
