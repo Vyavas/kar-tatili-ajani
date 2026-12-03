@@ -21,9 +21,9 @@ def _access_token() -> str:
 
 
 def create_alert(summary: str, description: str) -> dict:
-    """Şimdiden 2 dk sonra başlayan, 1 dk önce telefona bildirim gönderen etkinlik."""
+    """1 dk sonra başlayan, hemen telefona bildirim gönderen etkinlik."""
     calendar_id = os.environ.get("GOOGLE_CALENDAR_ID") or "primary"
-    start = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=2)
+    start = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=1)
     end = start + dt.timedelta(minutes=30)
     body = {
         "summary": summary,
