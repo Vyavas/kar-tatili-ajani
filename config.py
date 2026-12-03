@@ -36,8 +36,11 @@ NEWS_FEEDS = [
 TARGET_PLACES = ["selçuklu", "meram", "karatay", "ılgın", "ilgın"]
 WHOLE_PROVINCE = [
     "il genelinde", "il genelindeki", "tüm ilçe", "tüm okullar", "bütün ilçe",
-    "merkez ilçe", "konya genelinde", "31 ilçe", "31 ilçesinde", "31 ilçede",
+    "merkez ilçe", "merkezde", "merkezdeki", "konya merkez", "konya genelinde", "31 ilçe", "31 ilçesinde", "31 ilçede",
 ]
+
+# "Konya'da (yarın) okullar tatil" gibi ilçe belirtmeyen başlıklar il geneli sayılır
+PROVINCE_PATTERNS = [r"konya'?(da|daki)( yarın| bugün)?( de| da)?( tüm| bütün)? okullar"]
 
 HOLIDAY_WORDS = [
     "tatil", "eğitime ara", "eğitim öğretime ara", "eğitim-öğretime ara",

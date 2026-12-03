@@ -3,7 +3,12 @@ name: Kar tatili taraması
 on:
   schedule:
     - cron: "*/5 * * * *"   # 5 dakikada bir (GitHub bazen birkaç dakika geciktirir)
-  workflow_dispatch: {}       # Actions sekmesinden elle çalıştırma
+  workflow_dispatch:          # Actions sekmesinden elle çalıştırma
+    inputs:
+      debug:
+        description: "Sayfalarda bulunan başlıkları kayda yaz"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,6 +35,7 @@ jobs:
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}
           EXTRA_FEEDS: ${{ secrets.EXTRA_FEEDS }}
+          DEBUG: ${{ inputs.debug && '1' || '' }}
         run: python monitor.py
       - name: Görülen duyuruları kaydet
         run: |

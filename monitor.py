@@ -57,7 +57,8 @@ def looks_like_holiday(text: str) -> bool:
 
 def covers_target(text: str) -> bool:
     t = norm(text)
-    return has_any(t, config.TARGET_PLACES) or has_any(t, config.WHOLE_PROVINCE)
+    return (has_any(t, config.TARGET_PLACES) or has_any(t, config.WHOLE_PROVINCE)
+            or has_pattern(t, config.PROVINCE_PATTERNS))
 
 
 def fetch(url: str) -> requests.Response:
@@ -79,8 +80,13 @@ def page_text(url: str) -> str:
 def scan_official(src) -> list[dict]:
     soup = BeautifulSoup(fetch(src["url"]).text, "html.parser")
     found, seen_links = [], set()
+    debug = bool(os.environ.get("DEBUG"))
+    if debug:
+        print(f"  [debug] {len(soup.find_all('a'))} bağlantı, sayfa {len(soup.get_text())} karakter")
     for a in soup.find_all("a"):
         title = " ".join(a.get_text(" ", strip=True).split()) or a.get("title", "")
+        if debug and re.search(r"tatil|ara ver|kar |eğitim", norm(title)):
+            print(f"  [debug] {title[:120]} -> {a.get('href')}")
         if not title or len(title) < 8 or not looks_like_holiday(title):
             continue
         link = urljoin(src["url"], a.get("href") or "")
@@ -119,6 +125,11 @@ def scan_feed(src) -> list[dict]:
     for it in root.iter("item"):
         title = (it.findtext("title") or "").strip()
         desc = BeautifulSoup(it.findtext("description") or "", "html.parser").get_text(" ")
+        publisher = (it.findtext("source") or "").strip()
+        if publisher:
+            # "Başlık - Yeni Meram" gibi yayın adları ilçe adı içerebilir; eşleştirmeden çıkar
+            title = re.sub(r"\s+-\s+" + re.escape(publisher) + r"\s*$", "", title)
+            desc = desc.replace(publisher, " ")
         link = (it.findtext("link") or "").strip()
         pub = it.findtext("pubDate")
         if pub:
