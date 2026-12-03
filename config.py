@@ -5,6 +5,8 @@
 OFFICIAL_PAGES = [
     # scope "il": duyuru metninde hedef ilçe ya da il geneli de aranır
     {"name": "Konya Valiliği", "url": "https://www.konya.gov.tr/", "scope": "il"},
+    {"name": "Konya Valiliği Duyurular", "url": "https://www.konya.gov.tr/duyurular", "scope": "il"},
+    {"name": "Konya Valiliği Haberler", "url": "https://www.konya.gov.tr/haberler", "scope": "il"},
     {"name": "Konya İl MEB", "url": "https://konya.meb.gov.tr/", "scope": "il"},
     {"name": "Selçuklu İlçe MEB", "url": "https://selcuklu.meb.gov.tr/"},
     {"name": "Meram İlçe MEB", "url": "https://meram.meb.gov.tr/"},
