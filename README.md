@@ -32,22 +32,25 @@ varsa (Gmail olmadan da açılabilir) onu kullanın; telefondaki Google Takvim u
 3. "OAuth consent screen" → External → uygulama adı ve e-postanızı girin → kaydedin →
    **Publish app / In production** yapın (Testing'de kalırsa izin 7 günde düşer; "doğrulanmamış uygulama"
    uyarısı kendi kullanımınız için sorun değil).
-4. "Credentials → Create credentials → OAuth client ID → **Desktop app**" → JSON'u indirin (`client_secret.json`).
-5. Bilgisayarınızda:
-   ```
-   pip install google-auth-oauthlib
-   python tools/get_refresh_token.py client_secret.json
-   ```
-   Açılan sayfada takvim hesabınızla giriş yapıp izin verin. Ekrana 3 değer yazılır.
+4. "Credentials → Create credentials → OAuth client ID → **Web application**".
+   "Authorized redirect URIs" kısmına `https://developers.google.com/oauthplayground` ekleyin → Create.
+   Çıkan **Client ID** ve **Client secret**'ı not edin.
+5. https://developers.google.com/oauthplayground adresini açın (Python gerekmez):
+   - Sağ üstteki ⚙️ → "Use your own OAuth credentials" işaretleyin → Client ID / secret'ı yapıştırın.
+   - Soldaki kutuya `https://www.googleapis.com/auth/calendar` yazın → **Authorize APIs** →
+     takvim hesabınızla giriş yapıp izin verin ("doğrulanmamış uygulama" uyarısında Gelişmiş → Devam).
+   - **Exchange authorization code for tokens** → çıkan **Refresh token**'ı kopyalayın.
+
+   (Python biliyorsanız alternatif: Desktop app türü client + `python tools/get_refresh_token.py client_secret.json`.)
 
 ### 3. GitHub secret'ları
 Depo → Settings → Secrets and variables → Actions → New repository secret:
 
 | Ad | Değer |
 |---|---|
-| `GOOGLE_CLIENT_ID` | 2.5'te çıkan |
-| `GOOGLE_CLIENT_SECRET` | 2.5'te çıkan |
-| `GOOGLE_REFRESH_TOKEN` | 2.5'te çıkan |
+| `GOOGLE_CLIENT_ID` | 2. adımda çıkan |
+| `GOOGLE_CLIENT_SECRET` | 2. adımda çıkan |
+| `GOOGLE_REFRESH_TOKEN` | 2. adımda çıkan |
 | `GOOGLE_CALENDAR_ID` | (isteğe bağlı) boş bırakılırsa ana takvim |
 | `EXTRA_FEEDS` | (isteğe bağlı) her satıra bir RSS adresi |
 
