@@ -2,7 +2,7 @@ name: Kar tatili taraması
 
 on:
   schedule:
-    - cron: "*/5 * * * *"   # 5 dakikada bir (GitHub bazen birkaç dakika geciktirir)
+    - cron: "*/5 * * * *"   # GitHub bunu sık sık saatlerce geciktirir; her çalıştırma içeride 5 dk aralıkla tarar
   workflow_dispatch:          # Actions sekmesinden elle çalıştırma
     inputs:
       debug:
@@ -14,13 +14,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: kar-tatili
+  group: kar-tatili-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   tara:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,7 +28,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Kaynakları tara
+      # GitHub otomatik zamanlamayı çoğu zaman saatlerce geciktiriyor. Bu yüzden her
+      # otomatik çalıştırma ~5,5 saat boyunca açık kalıp 5 dakikada bir tarama yapar.
+      # Elle çalıştırmada tek tarama yapılır.
+      - name: Kaynakları tara (5 dakikada bir)
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
@@ -36,13 +39,18 @@ jobs:
           GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}
           EXTRA_FEEDS: ${{ secrets.EXTRA_FEEDS }}
           DEBUG: ${{ inputs.debug && '1' || '' }}
-        run: python monitor.py
-      - name: Görülen duyuruları kaydet
+          ROUNDS: ${{ github.event_name == 'schedule' && '66' || '1' }}
         run: |
-          if [[ -n "$(git status --porcelain state.json)" ]]; then
-            git config user.name "kar-tatili-bot"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add state.json
-            git commit -m "state: görülen duyurular güncellendi"
-            git pull --rebase -q && git push
-          fi
+          git config user.name "kar-tatili-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in $(seq 1 "$ROUNDS"); do
+            echo "::group::Tur $i / $ROUNDS ($(TZ=Europe/Istanbul date '+%H:%M'))"
+            python monitor.py || echo "Tarama hata verdi, bir sonraki turda tekrar denenecek"
+            if [[ -n "$(git status --porcelain state.json)" ]]; then
+              git add state.json
+              git commit -q -m "state: görülen duyurular güncellendi"
+              git pull -q --rebase && git push -q || echo "state gönderilemedi"
+            fi
+            echo "::endgroup::"
+            if [[ "$i" -lt "$ROUNDS" ]]; then sleep 300; fi
+          done

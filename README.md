@@ -59,7 +59,8 @@ Actions sekmesi → "Kar tatili taraması" → **Run workflow**. Birkaç dakika 
 Sonrasında kendiliğinden 5 dakikada bir çalışır.
 
 ## Bilinmesi gerekenler
-- **Zamanlama:** GitHub 5 dakikalık zamanlamayı yoğun saatlerde 5–20 dk geciktirebilir. Valilik duyuruları
+- **Zamanlama:** GitHub otomatik zamanlamayı saatlerce geciktirebildiği için her otomatik çalıştırma ~5,5 saat açık kalıp
+  5 dakikada bir tarar; bir sonraki çalıştırma sıraya girip devralır. Valilik duyuruları
   genelde akşam yapıldığı için bu çoğu zaman sorun olmaz.
 - **X / Instagram:** İkisi de giriş yapmadan otomatik okumayı engelliyor; resmi API'leri ücretli/izinli.
   Bu yüzden haber akışları kullanılıyor. Doğrudan takip isterseniz rss.app gibi bir servisten
